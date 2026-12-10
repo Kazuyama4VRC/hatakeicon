@@ -1,16 +1,15 @@
-use base64::{engine::general_purpose::STANDARD, Engine as _};
+use base64::{Engine as _, engine::general_purpose::STANDARD};
 use clap::{Parser, Subcommand};
-use image::{imageops::FilterType, ImageBuffer, Rgba, RgbaImage};
+use image::{ImageBuffer, Rgba, RgbaImage, imageops::FilterType};
 use std::collections::{BTreeSet, HashMap};
 use std::error::Error;
 use std::fs;
-use std::process;
 
 const PREFIX: &str = "hatake-icon:";
 
 #[derive(Parser)]
-#[command(name = "icon_tool")]
-#[command(about = "32x32 独自バイナリアイコン エンコーダ/デコーダ")]
+#[command(name = "hatakeicon")]
+#[command(about = "ぽこぽこファームのプロフィールアイコン用「絵の文字」 エンコーダ/デコーダ")]
 struct Cli {
     #[command(subcommand)]
     command: Commands,
@@ -18,7 +17,7 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Commands {
-    /// hatake-icon: テキストからPNG画像を生成
+    /// 絵の文字からPNG画像を生成
     Decode {
         /// 入力テキストファイルパス
         #[arg(short, long)]
@@ -27,7 +26,7 @@ enum Commands {
         #[arg(short, long)]
         output: String,
     },
-    /// PNG画像から hatake-icon: テキストを生成
+    /// PNG画像から絵の文字を生成
     Encode {
         /// 入力PNGファイルパス
         #[arg(short, long)]
@@ -35,7 +34,7 @@ enum Commands {
         /// 出力テキストファイルパス
         #[arg(short, long)]
         output: String,
-        /// 32x32以外の画像を自動的に32x32へ縮小する
+        /// 32x32以外の画像の場合は自動的に32x32へ縮小する
         #[arg(short, long)]
         resize: bool,
     },
@@ -52,20 +51,26 @@ fn fnv1a_32(data: &[u8]) -> u32 {
 }
 
 /// hatake-icon: プレフィックス付きBase64テキストを読み込み、32x32のPNG画像として保存する
-pub fn decode_file_to_png(input_txt_path: &str, output_png_path: &str) -> Result<(), Box<dyn Error>> {
+pub fn decode_file_to_png(
+    input_txt_path: &str,
+    output_png_path: &str,
+) -> Result<(), Box<dyn Error>> {
     let content = fs::read_to_string(input_txt_path)?;
     let trimmed = content.trim();
 
     // 先頭の "hatake-icon:" を検査し、取り除いた文字列を取得
     let Some(b64_part) = trimmed.strip_prefix(PREFIX) else {
-        eprintln!("先頭がhatake-icon:のテキストデータを使用してください。");
-        process::exit(1);
+        return Err(
+            format!("テキストファイルの先頭がhatake-icon:でない").into(),
+        );
     };
-
+    
     let raw = STANDARD.decode(b64_part.trim())?;
-
+    
     if raw.len() != 695 {
-        return Err(format!("不正なデータサイズです: {} bytes (期待値: 695)", raw.len()).into());
+        return Err(
+            format!("テキストファイルのbase64部分が正しくない").into(),
+        );
     }
 
     // 1. FNV-1aチェックサムの検証 (リトルエンディアン)
