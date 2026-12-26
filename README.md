@@ -10,7 +10,8 @@ VRChatにある「ぽこぽこファーム ｜ PokoPoko Farm」のプロフィ�
 
 ぽこぽこファームのURL: https://vrchat.com/home/world/wrld_ebe64485-d8f5-48fd-a21e-6f1df3c064bf/info
 
-画像は32x32で16色のPNG画像です。ただしエンコード時は画像サイズや色数が違っていても推奨画像に合わせた形式に変換します。
+画像は32x32で16色のPNG画像です。<br>
+エンコード時は画像サイズや色数が違っていても推奨画像に合わせた形式に変換します。<br>
 アイコン文字列はぽこぽこファームのプロフィール画面よりExportしたものを使用します。
 
 # 使用方法
@@ -46,5 +47,6 @@ Usage: hatakeicon.exe decode --input <INPUT> --output <OUTPUT>
 Options:
   -i, --input <INPUT>    入力テキストファイルパス
   -o, --output <OUTPUT>  出力PNGファイルパス
-  -h, --help             Print help```
+  -h, --help             Print help
+  ```
 
