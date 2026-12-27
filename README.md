@@ -48,5 +48,5 @@ Options:
   -i, --input <INPUT>    入力テキストファイルパス
   -o, --output <OUTPUT>  出力PNGファイルパス
   -h, --help             Print help
-  ```
+```
 
